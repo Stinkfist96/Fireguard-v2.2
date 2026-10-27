@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+app.log
+
+# Build & Dist Artifacts
+bin/
+build/
+dist/
+*.exe
+*.zip
+*.cer
+
+# Environments & IDEs
+.venv/
+venv/
+env/
+.vscode/
+.idea/

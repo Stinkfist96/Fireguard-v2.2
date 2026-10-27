@@ -1,0 +1,37 @@
+# UTF-8
+#
+# Version Information for FireGuard PE Executable
+#
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(2, 1, 0, 0),
+    prodvers=(2, 1, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo(
+      [
+        StringTable(
+          u'040904B0',
+          [
+            StringStruct(u'CompanyName', u'FireGuard Technologies'),
+            StringStruct(u'FileDescription', u'FireGuard WireGuard Split Tunnel Client'),
+            StringStruct(u'FileVersion', u'2.1.0.0'),
+            StringStruct(u'InternalName', u'FireGuard'),
+            StringStruct(u'LegalCopyright', u'Copyright (C) 2026 FireGuard Project. All rights reserved.'),
+            StringStruct(u'OriginalFilename', u'FireGuard.exe'),
+            StringStruct(u'ProductName', u'FireGuard VPN'),
+            StringStruct(u'ProductVersion', u'2.1.0.0'),
+            StringStruct(u'Comments', u'Standalone Secure WireGuard Client with Domain and CIDR Split-Tunneling')
+          ]
+        )
+      ]
+    ),
+    VarFileInfo([VarStruct(u'Translation', [1033, 1200])])
+  ]
+)
