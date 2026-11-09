@@ -1,0 +1,23 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Ensure shell scripts always have LF line endings
+*.sh text eol=lf
+gradlew text eol=lf
+FireGuard_Android/gradlew text eol=lf
+
+# Windows batch files always CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+gradlew.bat text eol=crlf
+FireGuard_Android/gradlew.bat text eol=crlf
+
+# Binary files
+*.jar binary
+*.apk binary
+*.aab binary
+*.exe binary
+*.zip binary
+*.cer binary
+*.png binary
+*.ico binary

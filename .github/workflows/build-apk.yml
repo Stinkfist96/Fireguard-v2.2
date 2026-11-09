@@ -1,0 +1,107 @@
+name: Build FireGuard Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'FireGuard_Android/**'
+      - '.github/workflows/build-apk.yml'
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'FireGuard_Android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+    inputs:
+      build_variant:
+        description: 'APK build variant to produce'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - 'both'
+          - 'debug'
+          - 'release'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Package Android APK
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: FireGuard_Android
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Ensure Gradle Wrapper Executable & LF Line Endings
+        run: |
+          chmod +x ./gradlew
+          sed -i -e 's/\r$//' ./gradlew
+
+      - name: Run Kotlin Unit Tests
+        run: ./gradlew testDebugUnitTest --continue
+
+      - name: Build Debug APK
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_variant == 'both' || github.event.inputs.build_variant == 'debug' }}
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Build Release APK (Unsigned)
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_variant == 'both' || github.event.inputs.build_variant == 'release' }}
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Prepare & Structure Artifacts
+        run: |
+          mkdir -p build-artifacts
+          
+          # 1. Ready-to-Install APK (Debug build signed with standard Android debug key)
+          if [ -f "app/build/outputs/apk/debug/app-debug.apk" ]; then
+            cp "app/build/outputs/apk/debug/app-debug.apk" "build-artifacts/FireGuard.apk"
+            cp "app/build/outputs/apk/debug/app-debug.apk" "build-artifacts/FireGuard-Android-Debug.apk"
+            echo "Directly installable FireGuard.apk created successfully."
+          fi
+
+          # 2. Production Release APK (Unsigned, ready for custom release signing)
+          if [ -f "app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            cp "app/build/outputs/apk/release/app-release-unsigned.apk" "build-artifacts/FireGuard-Android-Release-Unsigned.apk"
+            echo "Release unsigned APK copied successfully."
+          fi
+
+          # 3. Generate SHA256 checksums
+          cd build-artifacts
+          sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd ..
+
+      - name: Upload APKs to GitHub Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: FireGuard-Android-APK
+          path: FireGuard_Android/build-artifacts/*
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish Release Assets on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: FireGuard_Android/build-artifacts/*
+          generate_release_notes: true

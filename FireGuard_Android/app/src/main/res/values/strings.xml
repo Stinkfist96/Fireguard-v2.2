@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">FireGuard</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_bypass">Bypass &amp; Apps</string>
+    <string name="nav_traffic">Live Traffic</string>
+    <string name="nav_settings">Settings &amp; Tools</string>
+    
+    <!-- Status -->
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_disconnecting">Disconnecting…</string>
+    <string name="status_error">Error</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">VPN Connection</string>
+    <string name="notification_channel_desc">Active VPN status notification</string>
+    <string name="notification_title_active">FireGuard is active</string>
+    <string name="notification_title_connecting">FireGuard is connecting…</string>
+    <string name="notification_action_disconnect">Disconnect</string>
+</resources>

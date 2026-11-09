@@ -1,0 +1,14 @@
+## Visual Studio and .NET build outputs
+[Bb]in/Debug/
+[Bb]in/Release/
+[Oo]bj/
+**/[Bb]in/Debug/
+**/[Bb]in/Release/
+**/[Oo]bj/
+*.user
+*.suo
+
+## Allow WireGuard static binaries in root bin/
+!bin/
+!bin/wg.exe
+!bin/wireguard.exe

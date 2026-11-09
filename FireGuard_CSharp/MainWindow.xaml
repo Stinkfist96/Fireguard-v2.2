@@ -1,0 +1,859 @@
+<Window x:Class="FireGuard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:FireGuard.Converters"
+        xmlns:vm="clr-namespace:FireGuard.ViewModels"
+        Title="FireGuard (It's WireGuard but it's good. Brought to you by StinkfisT)"
+        Height="540"
+        Width="780"
+        MinHeight="460"
+        MinWidth="600"
+        Icon="Assets/fireguard_v2.ico"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="False"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource TextMainBrush}"
+        FontFamily="Segoe UI"
+        FontSize="12">
+
+    <Window.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <converters:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis" />
+
+        <Style x:Key="DetailLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,3,14,3" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+
+        <Style x:Key="DetailValueStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,3,0,3" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="CardBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource WindowBgBrush}">
+        <!-- Top TabControl with custom tab strip -->
+        <TabControl Margin="6,6,6,6" Background="{DynamicResource WindowBgBrush}">
+
+            <!-- ============================================================== -->
+            <!-- TAB 1: TUNNELS                                                -->
+            <!-- ============================================================== -->
+            <TabItem Header="Tunnels">
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="ColLeftPane" Width="210" MinWidth="160" MaxWidth="400" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" MinWidth="300" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Column: Tunnel Profiles List & Toolbar -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Inset border around profiles list matching OG WireGuard -->
+                        <Border Grid.Row="0"
+                                Background="{DynamicResource PanelBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="2"
+                                Margin="0,0,0,6">
+                            <ListBox x:Name="TunnelListBox"
+                                     ItemsSource="{Binding Tunnels}"
+                                     SelectedItem="{Binding SelectedTunnel, Mode=TwoWay}"
+                                     SelectionMode="Extended"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     PreviewMouseLeftButtonDown="TunnelListBox_PreviewMouseLeftButtonDown"
+                                     PreviewMouseMove="TunnelListBox_PreviewMouseMove"
+                                     MouseLeftButtonUp="TunnelListBox_MouseLeftButtonUp">
+                                <ListBox.InputBindings>
+                                    <KeyBinding Key="Delete" Command="{Binding DeleteTunnelCommand}" CommandParameter="{Binding SelectedItems, ElementName=TunnelListBox}" />
+                                    <KeyBinding Modifiers="Control" Key="E" Command="{Binding ExportTunnelCommand}" CommandParameter="{Binding SelectedItems, ElementName=TunnelListBox}" />
+                                    <KeyBinding Modifiers="Control" Key="O" Command="{Binding AddTunnelCommand}" />
+                                </ListBox.InputBindings>
+                                <ListBox.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Export to File..." Command="{Binding ExportTunnelCommand}" CommandParameter="{Binding SelectedItems, ElementName=TunnelListBox}" />
+                                        <MenuItem Header="Delete Tunnel" Command="{Binding DeleteTunnelCommand}" CommandParameter="{Binding SelectedItems, ElementName=TunnelListBox}" />
+                                        <Separator />
+                                        <MenuItem Header="Move Up" Command="{Binding MoveUpCommand}" />
+                                        <MenuItem Header="Move Down" Command="{Binding MoveDownCommand}" />
+                                        <Separator />
+                                        <MenuItem Header="Open Configuration Folder" Command="{Binding OpenProfilesFolderCommand}" />
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="6,4" />
+                                        <Setter Property="Margin" Value="1" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="Template">
+                                             <Setter.Value>
+                                                 <ControlTemplate TargetType="ListBoxItem">
+                                                     <Border x:Name="ItemBorder"
+                                                             Background="Transparent"
+                                                             BorderBrush="Transparent"
+                                                             BorderThickness="1"
+                                                             CornerRadius="2"
+                                                             Padding="{TemplateBinding Padding}">
+                                                         <ContentPresenter />
+                                                     </Border>
+                                                     <ControlTemplate.Triggers>
+                                                         <Trigger Property="IsSelected" Value="True">
+                                                             <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SelectionBgBrush}" />
+                                                             <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+                                                         </Trigger>
+                                                         <MultiTrigger>
+                                                             <MultiTrigger.Conditions>
+                                                                 <Condition Property="IsMouseOver" Value="True" />
+                                                                 <Condition Property="IsSelected" Value="False" />
+                                                             </MultiTrigger.Conditions>
+                                                             <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource BtnHoverBrush}" />
+                                                         </MultiTrigger>
+                                                     </ControlTemplate.Triggers>
+                                                 </ControlTemplate>
+                                             </Setter.Value>
+                                         </Setter>
+                                     </Style>
+                                 </ListBox.ItemContainerStyle>
+                                 <ListBox.ItemTemplate>
+                                     <DataTemplate DataType="{x:Type vm:TunnelItemViewModel}">
+                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                             <Image Source="{Binding StatusBadgeUri}"
+                                                    Width="14"
+                                                    Height="14"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center" />
+                                             <TextBlock Text="{Binding Name}"
+                                                        Foreground="{DynamicResource TextMainBrush}"
+                                                        FontFamily="Segoe UI"
+                                                        FontSize="11"
+                                                        VerticalAlignment="Center" />
+                                         </StackPanel>
+                                     </DataTemplate>
+                                 </ListBox.ItemTemplate>
+                             </ListBox>
+                         </Border>
+
+                         <!-- Bottom Toolbar: Add Tunnel, Delete, Folder -->
+                         <Grid Grid.Row="1" Margin="0,0,0,2">
+                             <Grid.ColumnDefinitions>
+                                 <ColumnDefinition Width="*" />
+                                 <ColumnDefinition Width="Auto" />
+                                 <ColumnDefinition Width="Auto" />
+                             </Grid.ColumnDefinitions>
+
+                             <Button x:Name="AddTunnelButton"
+                                     Grid.Column="0"
+                                     Click="AddTunnelButton_Click"
+                                     SizeChanged="AddTunnelButton_SizeChanged"
+                                     Height="26"
+                                     Margin="0,0,4,0"
+                                     HorizontalAlignment="Stretch"
+                                     ToolTip="Add or import tunnels">
+                                 <Button.ContextMenu>
+                                     <ContextMenu>
+                                         <MenuItem Header="Import tunnel(s) from file..." Command="{Binding AddTunnelCommand}" />
+                                         <MenuItem Header="Add empty tunnel..." Command="{Binding AddEmptyTunnelCommand}" />
+                                     </ContextMenu>
+                                 </Button.ContextMenu>
+                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                     <TextBlock x:Name="AddTunnelTextBlock"
+                                                Text="Add Tunnel"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,5,0"
+                                                FontSize="11" />
+                                     <Path Data="M 0 0 L 3.5 4 L 7 0 Z"
+                                           Fill="{DynamicResource TextMainBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,2,0,0" />
+                                 </StackPanel>
+                             </Button>
+
+                             <Button Grid.Column="1"
+                                     Command="{Binding DeleteTunnelCommand}"
+                                     CommandParameter="{Binding SelectedItems, ElementName=TunnelListBox}"
+                                     ToolTip="Delete selected tunnel"
+                                     Style="{StaticResource ToolbarIconButtonStyle}"
+                                     Margin="0,0,4,0">
+                                 <Path Width="10" Height="10"
+                                       Stretch="Uniform"
+                                       Stroke="{DynamicResource DangerBrush}"
+                                       StrokeThickness="2"
+                                       StrokeStartLineCap="Round"
+                                       StrokeEndLineCap="Round"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Data="M 0,0 L 8,8 M 8,0 L 0,8" />
+                             </Button>
+
+                             <Button Grid.Column="2"
+                                     Command="{Binding OpenProfilesFolderCommand}"
+                                     ToolTip="Open configuration folder"
+                                     Style="{StaticResource ToolbarIconButtonStyle}">
+                                 <Image Source="pack://application:,,,/FireGuard;component/Assets/folder_yellow.png"
+                                        Width="16" Height="13"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        RenderOptions.BitmapScalingMode="HighQuality" />
+                             </Button>
+                         </Grid>
+                    </Grid>
+
+                    <!-- Resizable GridSplitter -->
+                    <GridSplitter Grid.Column="1"
+                                  Width="4"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Stretch"
+                                  Background="Transparent"
+                                  ShowsPreview="False" />
+
+                    <!-- Right Column: Detail View OR Edit View -->
+                    <Grid Grid.Column="2" Margin="4,0,0,0">
+
+                        <!-- VIEW 1: Formal WireGuard Cards View -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Visibility="{Binding IsEditingConfig, Converter={StaticResource InvBoolToVis}}">
+                            <StackPanel Margin="0,0,4,0">
+
+                                <!-- Interface Groupbox / Card -->
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding SelectedTunnel.Name, StringFormat='Interface: {0}', FallbackValue='Interface: (None)'}"
+                                                   FontWeight="Bold"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextMainBrush}"
+                                                   Margin="0,0,0,8" />
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <!-- Status row -->
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Status:" Style="{StaticResource DetailLabelStyle}" />
+                                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Source="{Binding SelectedTunnel.StatusBadgeUri}" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding SelectedTunnel.StatusText, FallbackValue='Inactive'}" Style="{StaticResource DetailValueStyle}" FontWeight="SemiBold" />
+                                            </StackPanel>
+
+                                            <!-- Public key row -->
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Public key:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedTunnel.PublicKey}" FontFamily="Consolas" Style="{StaticResource DetailValueStyle}" />
+
+                                            <!-- Listen port row -->
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Listen port:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedTunnel.ListenPort}" Style="{StaticResource DetailValueStyle}" />
+
+                                            <!-- Addresses row -->
+                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Addresses:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedTunnel.Addresses}" Style="{StaticResource DetailValueStyle}" />
+
+                                            <!-- DNS servers row -->
+                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="DNS servers:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedTunnel.DnsServers}" Style="{StaticResource DetailValueStyle}" />
+                                        </Grid>
+
+                                        <!-- Centered Activate/Deactivate Button -->
+                                        <Button Content="{Binding ActionBtnText}"
+                                                Command="{Binding ToggleTunnelCommand}"
+                                                Style="{StaticResource PrimaryActionButton}"
+                                                Width="140"
+                                                Height="30"
+                                                HorizontalAlignment="Center"
+                                                Margin="0,12,0,4" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Peer Groupbox / Card -->
+                                <Border Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Peer"
+                                                   FontWeight="Bold"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextMainBrush}"
+                                                   Margin="0,0,0,8" />
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Public key:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedTunnel.PeerPublicKey}" FontFamily="Consolas" Style="{StaticResource DetailValueStyle}" />
+
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Preshared key:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedTunnel.PresharedKey}" Style="{StaticResource DetailValueStyle}" />
+
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Allowed IPs:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedTunnel.AllowedIps}" Style="{StaticResource DetailValueStyle}" />
+
+                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Endpoint:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedTunnel.Endpoint}" Style="{StaticResource DetailValueStyle}" />
+
+                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Persistent keepalive:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedTunnel.PersistentKeepalive}" Style="{StaticResource DetailValueStyle}" />
+
+                                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Latest handshake:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedTunnel.LatestHandshake}" Style="{StaticResource DetailValueStyle}" />
+
+                                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Transfer:" Style="{StaticResource DetailLabelStyle}" />
+                                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedTunnel.Transfer}" Style="{StaticResource DetailValueStyle}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Bottom Bar: Edit Button (Bottom-Right aligned) -->
+                                <Button Content="Edit"
+                                        Command="{Binding ToggleEditCommand}"
+                                        HorizontalAlignment="Right"
+                                        Width="88"
+                                        Height="26"
+                                        Margin="0,0,0,10" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- VIEW 2: Raw Config Editor (shown when clicking Edit) -->
+                        <Grid Visibility="{Binding IsEditingConfig, Converter={StaticResource BoolToVis}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Text="{Binding SelectedTunnel.Name, StringFormat='Editing: {0}.conf'}"
+                                       FontWeight="Bold"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextMainBrush}"
+                                       Margin="0,0,0,6" />
+
+                            <TextBox Grid.Row="1"
+                                     Text="{Binding ConfigEditText, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     AcceptsTab="True"
+                                     FontFamily="Consolas"
+                                     FontSize="11"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     VerticalScrollBarVisibility="Auto"
+                                     Margin="0,0,0,8" />
+
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Save"
+                                        Command="{Binding SaveEditCommand}"
+                                        Style="{StaticResource PrimaryActionButton}"
+                                        Width="88"
+                                        Height="26"
+                                        Margin="0,0,8,0" />
+                                <Button Content="Cancel"
+                                        Command="{Binding CancelEditCommand}"
+                                        Width="88"
+                                        Height="26" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================================================== -->
+            <!-- TAB 2: BYPASS                                                 -->
+            <!-- ============================================================== -->
+            <TabItem Header="Bypass">
+                <Grid Margin="0,6,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Top Card: Enable Split Tunneling, Iran CIDRs, Block IPv6 Leak -->
+                    <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="12,8" Margin="0,0,0,8">
+                        <StackPanel>
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}"
+                                      IsChecked="{Binding BypassVM.SplitTunnelEnabled}"
+                                      Margin="0,0,0,7">
+                                <StackPanel>
+                                    <TextBlock Text="Enable Split Tunneling (Bypass Mode)"
+                                               FontWeight="SemiBold"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextMainBrush}" />
+                                    <TextBlock Text="When enabled, wildcard domains (*.ir) and local IP subnets exit directly via your physical adapter, bypassing WireGuard."
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               FontSize="10"
+                                               TextWrapping="Wrap"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}"
+                                      IsChecked="{Binding BypassVM.BypassIranCidrs}"
+                                      Margin="0,0,0,7">
+                                <StackPanel>
+                                    <TextBlock Text="Bypass Iranian IP Ranges (GeoIP CIDRs on Connect)"
+                                               FontWeight="SemiBold"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextMainBrush}" />
+                                    <TextBlock Text="Automatically injects all published Iranian IP CIDRs into the Windows routing table when tunnel starts."
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               FontSize="10"
+                                               TextWrapping="Wrap"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}"
+                                      IsChecked="{Binding BypassVM.BlockIpv6Leak}"
+                                      Margin="0,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Block IPv6 Leak (Anti-Fingerprint Shield)"
+                                               FontWeight="SemiBold"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextMainBrush}" />
+                                    <TextBlock Text="Prevents real IP leaks to Google, WebRTC, and dual-stack sites by blackholing non-tunnel IPv6 traffic."
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               FontSize="10"
+                                               TextWrapping="Wrap"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Add Rule Row -->
+                    <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0"
+                                       Text="Add Bypass Rule:"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,10,0" />
+
+                            <TextBox Grid.Column="1"
+                                     Text="{Binding BypassVM.NewRuleText, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="28"
+                                     VerticalContentAlignment="Center"
+                                     Padding="8,2"
+                                     Margin="0,0,8,0">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding BypassVM.AddRuleCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+
+                            <Button Grid.Column="2"
+                                    Content="Add Rule"
+                                    Command="{Binding BypassVM.AddRuleCommand}"
+                                    Style="{StaticResource PrimaryActionButton}"
+                                    Height="28"
+                                    Padding="14,2" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Quick Presets Row -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Quick Presets:"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="4,0,8,0" />
+
+                        <Button Content="*.ir" Style="{StaticResource PresetButtonStyle}" Command="{Binding BypassVM.AddPresetCommand}" CommandParameter="*.ir" />
+                        <Button Content="*.shaparak.ir" Style="{StaticResource PresetButtonStyle}" Command="{Binding BypassVM.AddPresetCommand}" CommandParameter="*.shaparak.ir" />
+                        <Button Content="*.aparat.com" Style="{StaticResource PresetButtonStyle}" Command="{Binding BypassVM.AddPresetCommand}" CommandParameter="*.aparat.com" />
+                        <Button Content="192.168.0.0/16" Style="{StaticResource PresetButtonStyle}" Command="{Binding BypassVM.AddPresetCommand}" CommandParameter="192.168.0.0/16" />
+                        <Button Content="*.speedtest.net" Style="{StaticResource PresetButtonStyle}" Command="{Binding BypassVM.AddPresetCommand}" CommandParameter="*.speedtest.net" />
+                    </StackPanel>
+
+                    <!-- Active Rules List -->
+                    <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,6">
+                                <TextBlock Text="{Binding BypassVM.RuleCount, StringFormat='Active Bypass Rules ({0})'}"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center" />
+                                <Button Content="Reset to Defaults"
+                                        Command="{Binding BypassVM.ResetToDefaultsCommand}"
+                                        HorizontalAlignment="Right"
+                                        Height="24"
+                                        Padding="10,2"
+                                        FontSize="11" />
+                            </Grid>
+
+                            <ListBox Grid.Row="1"
+                                     ItemsSource="{Binding BypassVM.Rules}"
+                                     Background="Transparent"
+                                     BorderBrush="{DynamicResource BorderLightBrush}"
+                                     BorderThickness="1"
+                                     AlternationCount="2"
+                                     HorizontalContentAlignment="Stretch"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}" />
+                                        <Setter Property="Background" Value="{DynamicResource WindowBgBrush}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="ItemBorder"
+                                                            Background="{TemplateBinding Background}"
+                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                            Padding="10,5">
+                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource AlternatingRowBrush}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource BtnHoverBrush}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SelectionBgBrush}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid HorizontalAlignment="Stretch">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding}"
+                                                       FontFamily="Consolas, Segoe UI"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource TextMainBrush}"
+                                                       VerticalAlignment="Center" />
+                                            <Button Grid.Column="1"
+                                                    Command="{Binding DataContext.BypassVM.DeleteRuleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Delete rule"
+                                                    Style="{StaticResource ToolbarIconButtonStyle}"
+                                                    Width="22"
+                                                    Height="20"
+                                                    Margin="4,0,2,0">
+                                                <Path Width="8" Height="8"
+                                                      Stretch="Uniform"
+                                                      Stroke="{DynamicResource DangerBrush}"
+                                                      StrokeThickness="1.8"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Data="M 0,0 L 7,7 M 7,0 L 0,7" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================================================== -->
+            <!-- TAB 3: ACTIVE ROUTES                                          -->
+            <!-- ============================================================== -->
+            <TabItem Header="Active Routes">
+                <Grid Margin="0,6,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <TextBlock Text="{Binding RoutesVM.RouteCount, StringFormat='Active Bypass Host Routes ({0})'}"
+                                           FontWeight="Bold"
+                                           FontSize="13"
+                                           VerticalAlignment="Center" />
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="Refresh"
+                                            Command="{Binding RoutesVM.RefreshCommand}"
+                                            Height="26"
+                                            Width="80"
+                                            Margin="0,0,6,0" />
+                                    <Button Content="Clear All Routes"
+                                            Command="{Binding RoutesVM.ClearAllRoutesCommand}"
+                                            Style="{StaticResource DangerButton}"
+                                            Height="26" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Grid.Row="1"
+                                       Text="Dynamic /32 host routes currently active in Windows kernel routing table. These bypass WireGuard without DNS leaks."
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       FontSize="11"
+                                       Margin="0,6,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <DataGrid Grid.Row="1"
+                              ItemsSource="{Binding RoutesVM.Routes}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              Background="{DynamicResource PanelBgBrush}"
+                              Foreground="{DynamicResource TextMainBrush}"
+                              BorderBrush="{DynamicResource BorderBrush}"
+                              BorderThickness="1"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Target IP / CIDR" Binding="{Binding Target}" Width="150" />
+                            <DataGridTextColumn Header="Source Domain / Rule" Binding="{Binding Domain}" Width="180" />
+                            <DataGridTextColumn Header="Physical Gateway" Binding="{Binding Gateway}" Width="140" />
+                            <DataGridTextColumn Header="Injected At" Binding="{Binding AddedAt}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================================================== -->
+            <!-- TAB 4: SIMULATOR                                              -->
+            <!-- ============================================================== -->
+            <TabItem Header="Simulator">
+                <Grid Margin="0,6,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Split Tunneling &amp; Wildcard Rule Simulator"
+                                       FontWeight="Bold"
+                                       FontSize="13"
+                                       Margin="0,0,0,4" />
+                            <TextBlock Text="Enter any domain or IP to verify whether it will be bypassed via *.ir or routed through WireGuard."
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       FontSize="11"
+                                       Margin="0,0,0,10" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding SimulatorVM.TargetInput, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="28"
+                                         VerticalContentAlignment="Center"
+                                         Margin="0,0,8,0">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding SimulatorVM.RunTestCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                                <Button Grid.Column="1"
+                                        Content="Test Rule"
+                                        Command="{Binding SimulatorVM.RunTestCommand}"
+                                        Style="{StaticResource PrimaryActionButton}"
+                                        Width="90"
+                                        Height="28" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Quick Tests Row -->
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Quick Tests:"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="4,0,8,0" />
+                        <Button Content="varzesh3.ir" Command="{Binding SimulatorVM.QuickTestCommand}" CommandParameter="varzesh3.ir" Margin="0,0,4,0" Height="22" FontSize="11" />
+                        <Button Content="ebanking.bankmellat.ir" Command="{Binding SimulatorVM.QuickTestCommand}" CommandParameter="ebanking.bankmellat.ir" Margin="0,0,4,0" Height="22" FontSize="11" />
+                        <Button Content="tehran.ir" Command="{Binding SimulatorVM.QuickTestCommand}" CommandParameter="tehran.ir" Margin="0,0,4,0" Height="22" FontSize="11" />
+                        <Button Content="google.com" Command="{Binding SimulatorVM.QuickTestCommand}" CommandParameter="google.com" Margin="0,0,4,0" Height="22" FontSize="11" />
+                        <Button Content="speedtest.net" Command="{Binding SimulatorVM.QuickTestCommand}" CommandParameter="speedtest.net" Margin="0,0,4,0" Height="22" FontSize="11" />
+                    </StackPanel>
+
+                    <!-- Results Card -->
+                    <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Simulation Results" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBox Grid.Row="1"
+                                     Text="{Binding SimulatorVM.ResultsText}"
+                                     IsReadOnly="True"
+                                     FontFamily="Consolas"
+                                     FontSize="11"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource TextMainBrush}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================================================== -->
+            <!-- TAB 5: LOG                                                    -->
+            <!-- ============================================================== -->
+            <TabItem Header="Log">
+                <Grid Margin="0,6,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Header toolbar -->
+                    <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Filter:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBox Grid.Column="1"
+                                     Text="{Binding LogVM.FilterText, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="26"
+                                     VerticalContentAlignment="Center"
+                                     Margin="0,0,12,0" />
+
+                            <CheckBox Grid.Column="2"
+                                      Content="Auto-scroll"
+                                      IsChecked="{Binding LogVM.AutoScroll}"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,12,0" />
+
+                            <Button Grid.Column="3"
+                                    Content="Export..."
+                                    Command="{Binding LogVM.ExportLogsCommand}"
+                                    Height="26"
+                                    Width="75"
+                                    Margin="0,0,6,0" />
+
+                            <Button Grid.Column="4"
+                                    Content="Clear Log"
+                                    Command="{Binding LogVM.ClearLogsCommand}"
+                                    Height="26"
+                                    Width="75" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Monospace Log Viewer -->
+                    <TextBox x:Name="TxtLogOutput"
+                             Grid.Row="1"
+                             Text="{Binding LogVM.DisplayText}"
+                             IsReadOnly="True"
+                             FontFamily="Consolas"
+                             FontSize="11"
+                             Background="{DynamicResource InputBgBrush}"
+                             Foreground="{DynamicResource TextMainBrush}"
+                             BorderBrush="{DynamicResource BorderBrush}"
+                             BorderThickness="1"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             Margin="0,0,0,2" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Top-Right Minimal Sun/Moon Theme Toggle Button -->
+        <Button Command="{Binding ToggleThemeCommand}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Width="28"
+                Height="28"
+                Margin="0,8,12,0"
+                Background="Transparent"
+                BorderThickness="0"
+                ToolTip="Toggle Dark / Light Theme"
+                Cursor="Hand">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Image x:Name="ThemeImgNormal" Source="{Binding ThemeIconUri}" Width="18" Height="18" />
+                        <Image x:Name="ThemeImgHover" Source="{Binding ThemeHoverIconUri}" Width="18" Height="18" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ThemeImgNormal" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ThemeImgHover" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+    </Grid>
+</Window>

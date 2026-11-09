@@ -1,0 +1,37 @@
+name: Build & Test FireGuard C# Windows
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'FireGuard_CSharp/**'
+      - '.github/workflows/csharp-windows.yml'
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'FireGuard_CSharp/**'
+      - '.github/workflows/csharp-windows.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Test C# WPF Client
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore FireGuard_CSharp/FireGuard.sln
+
+      - name: Build Solution (Release)
+        run: dotnet build FireGuard_CSharp/FireGuard.sln -c Release --no-restore
+
+      - name: Run Unit Tests
+        run: dotnet test FireGuard_CSharp/tests/FireGuard.Tests/FireGuard.Tests.csproj -c Release --no-build --verbosity normal

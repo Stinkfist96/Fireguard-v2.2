@@ -12,6 +12,19 @@ dist/
 *.exe
 *.zip
 *.cer
+*.apk
+*.aab
+
+# Gradle & Android
+.gradle/
+local.properties
+Captures/
+!gradle-wrapper.jar
+!FireGuard_Android/gradle/wrapper/gradle-wrapper.jar
+
+# .NET / C#
+[Bb]in/
+[Oo]bj/
 
 # Environments & IDEs
 .venv/

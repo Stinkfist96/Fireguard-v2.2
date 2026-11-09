@@ -1,0 +1,27 @@
+<resources>
+    <!-- Minimalist Palette with Modest FireGuard Red Accents -->
+    <color name="fireguard_red">#D32F2F</color>
+    <color name="fireguard_red_dark">#B71C1C</color>
+    <color name="fireguard_red_light">#EF5350</color>
+    <color name="fireguard_red_container">#FFEBEE</color>
+    <color name="fireguard_red_container_dark">#4A1212</color>
+
+    <!-- Neutral light -->
+    <color name="bg_light">#F8F9FA</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="text_primary_light">#1E2022</color>
+    <color name="text_secondary_light">#687076</color>
+    <color name="border_light">#E5E7EB</color>
+
+    <!-- Neutral dark -->
+    <color name="bg_dark">#121316</color>
+    <color name="surface_dark">#1B1C20</color>
+    <color name="text_primary_dark">#ECEFF1</color>
+    <color name="text_secondary_dark">#9AA0A6</color>
+    <color name="border_dark">#2B2D33</color>
+
+    <!-- Status colors -->
+    <color name="status_connected_green">#2E7D32</color>
+    <color name="status_connecting_amber">#F57C00</color>
+    <color name="status_error_red">#C62828</color>
+</resources>
