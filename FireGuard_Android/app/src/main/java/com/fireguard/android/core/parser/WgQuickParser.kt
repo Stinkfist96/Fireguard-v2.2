@@ -246,11 +246,8 @@ object WgQuickParser {
                         } catch (e: Exception) {
                             param.substring(0, eq).lowercase(Locale.ROOT)
                         }
-                        val v = try {
-                            URLDecoder.decode(param.substring(eq + 1), "UTF-8")
-                        } catch (e: Exception) {
-                            param.substring(eq + 1)
-                        }
+                        val rawVal = param.substring(eq + 1)
+                        val v = decodeUriValue(rawVal)
                         queryParams[k] = v
                     }
                 }
@@ -262,7 +259,7 @@ object WgQuickParser {
             val hostPortPart = if (atIdx != -1) {
                 if (privateKey.isBlank()) {
                     val rawUser = remainder.substring(0, atIdx)
-                    privateKey = try { URLDecoder.decode(rawUser, "UTF-8") } catch (e: Exception) { rawUser }
+                    privateKey = decodeUriValue(rawUser)
                 }
                 remainder.substring(atIdx + 1)
             } else {
@@ -342,6 +339,15 @@ object WgQuickParser {
             host to port
         } else {
             trimmed to defaultPort
+        }
+    }
+
+    private fun decodeUriValue(raw: String): String {
+        return try {
+            // Replace literal '+' with '%2B' before URLDecoder.decode so base64 '+' characters are not turned into spaces
+            URLDecoder.decode(raw.replace("+", "%2B"), "UTF-8")
+        } catch (e: Exception) {
+            raw
         }
     }
 }
