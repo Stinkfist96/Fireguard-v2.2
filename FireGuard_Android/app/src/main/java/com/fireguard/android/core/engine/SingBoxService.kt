@@ -8,6 +8,7 @@ import android.os.Binder
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import com.fireguard.android.core.data.SettingsRepository
 import com.fireguard.android.core.model.AppSettings
 import com.fireguard.android.core.model.TunnelState
 import com.fireguard.android.core.model.WgProfile
@@ -16,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -246,8 +248,10 @@ class SingBoxService : VpnService() {
                 if (isExplicitUserDisconnect) {
                     SettingsRepository(applicationContext).setWasConnected(false)
                 }
+                Unit
             } catch (e: Exception) {
                 Log.w(TAG, "Error closing tunnel interface", e)
+                Unit
             } finally {
                 stopForeground(Service.STOP_FOREGROUND_REMOVE)
                 stopSelf()

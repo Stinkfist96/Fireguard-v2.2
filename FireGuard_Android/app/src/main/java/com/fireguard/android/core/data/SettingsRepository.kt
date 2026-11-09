@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import com.fireguard.android.core.model.AppSettings
 import com.fireguard.android.core.model.AppTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

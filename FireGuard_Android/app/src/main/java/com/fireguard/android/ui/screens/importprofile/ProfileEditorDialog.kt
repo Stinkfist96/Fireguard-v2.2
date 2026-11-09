@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -282,7 +283,7 @@ fun ProfileEditorDialog(
                         value = rawConfText,
                         onValueChange = { rawConfText = it },
                         modifier = Modifier.fillMaxSize(),
-                        fontFamily = FontFamily.Monospace
+                        textStyle = TextStyle(fontFamily = FontFamily.Monospace)
                     )
                 }
             }

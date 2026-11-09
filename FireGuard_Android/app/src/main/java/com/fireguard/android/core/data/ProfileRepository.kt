@@ -3,6 +3,7 @@ package com.fireguard.android.core.data
 import android.content.Context
 import com.fireguard.android.core.model.WgProfile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

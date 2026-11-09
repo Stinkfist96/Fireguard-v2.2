@@ -20,7 +20,7 @@ class CidrMatcher(cidrs: Collection<String> = emptyList()) {
     }
 
     fun findMatchingCidr(ipString: String): String? {
-        val ip = parseIp(ipString) ?: return false
+        val ip = parseIp(ipString) ?: return null
         return ranges.firstOrNull { range -> (ip and range.mask) == range.network }?.original
     }
 
