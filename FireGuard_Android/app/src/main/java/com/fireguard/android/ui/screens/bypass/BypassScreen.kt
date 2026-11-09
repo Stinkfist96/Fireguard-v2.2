@@ -385,23 +385,19 @@ private fun AppBypassRow(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
             ) {
-                if (app.icon != null) {
-                    val bitmap = remember(app.icon) {
-                        try {
-                            app.icon.toBitmap(96, 96).asImageBitmap()
-                        } catch (e: Exception) {
-                            null
-                        }
+                val bitmap = remember(app.icon) {
+                    try {
+                        app.icon?.toBitmap(96, 96)?.asImageBitmap()
+                    } catch (e: Exception) {
+                        null
                     }
-                    if (bitmap != null) {
-                        Image(
-                            bitmap = bitmap,
-                            contentDescription = app.appName,
-                            modifier = Modifier.size(36.dp)
-                        )
-                    } else {
-                        DefaultAppIcon()
-                    }
+                }
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap,
+                        contentDescription = app.appName,
+                        modifier = Modifier.size(36.dp)
+                    )
                 } else {
                     DefaultAppIcon()
                 }

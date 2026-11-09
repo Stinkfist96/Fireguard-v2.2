@@ -13,6 +13,7 @@ import com.fireguard.android.core.model.AppSettings
 import com.fireguard.android.core.model.TunnelState
 import com.fireguard.android.core.model.WgProfile
 import com.fireguard.android.core.notification.TunnelNotificationManager
+import com.fireguard.android.core.network.NetworkWatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
