@@ -17,6 +17,11 @@ class TestDNSProxy(unittest.TestCase):
         self.rm = RouteManager()
         # Mock add_bypass_host so we don't actually modify Windows routes during unit tests
         self.injected = []
+        def mock_add_hosts(ips, domain=""):
+            for ip in ips:
+                self.injected.append((ip, domain))
+            return ips
+        self.rm.add_bypass_hosts = mock_add_hosts
         self.rm.add_bypass_host = lambda ip, domain="": (self.injected.append((ip, domain)) or True)
 
         self.events = []
@@ -32,6 +37,21 @@ class TestDNSProxy(unittest.TestCase):
             tunnel_dns_list=["1.1.1.1", "8.8.8.8"],
             event_callback=on_event
         )
+
+        def mock_resolve_udp(query_msg, servers, timeout=0.6):
+            qname = str(query_msg.question[0].name).rstrip('.').lower()
+            resp = dns.message.make_response(query_msg)
+            if "irnic.ir" in qname:
+                rdata = dns.rdata.from_text(dns.rdataclass.IN, dns.rdatatype.A, "194.225.70.16")
+                rrset = dns.rrset.from_rdata(query_msg.question[0].name, 300, rdata)
+                resp.answer.append(rrset)
+            elif "google.com" in qname:
+                rdata = dns.rdata.from_text(dns.rdataclass.IN, dns.rdatatype.A, "142.250.190.46")
+                rrset = dns.rrset.from_rdata(query_msg.question[0].name, 300, rdata)
+                resp.answer.append(rrset)
+            return resp
+
+        self.proxy._resolve_via_udp_fallback = mock_resolve_udp
         self.proxy.start()
         time.sleep(0.1)
 

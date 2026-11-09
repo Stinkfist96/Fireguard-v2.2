@@ -170,7 +170,7 @@ cd FireGuard_Android
 
 ### 3. Python Edition Tests:
 ```powershell
-python -m unittest tests/test_wildcard.py
+pytest
 ```
 
 ---

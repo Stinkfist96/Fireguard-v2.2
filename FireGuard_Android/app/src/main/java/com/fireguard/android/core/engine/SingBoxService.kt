@@ -16,7 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /**
@@ -248,7 +249,7 @@ class SingBoxService : VpnService() {
             } catch (e: Exception) {
                 Log.w(TAG, "Error closing tunnel interface", e)
             } finally {
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopForeground(Service.STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 if (errorMessage != null) {
                     SingBoxTunnelManager.updateState(TunnelState.Error(errorMessage))
