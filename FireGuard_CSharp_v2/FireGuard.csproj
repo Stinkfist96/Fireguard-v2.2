@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\fireguard_v2.ico</ApplicationIcon>
+    <RootNamespace>FireGuard</RootNamespace>
+    <AssemblyName>FireGuard</AssemblyName>
+    <Version>2.2.0</Version>
+    <AssemblyVersion>2.2.0.0</AssemblyVersion>
+    <FileVersion>2.2.0.0</FileVersion>
+    <InformationalVersion>2.2.0</InformationalVersion>
+    <Product>FireGuard</Product>
+    <Company>FireGuard Security Technologies</Company>
+    <Description>FireGuard VPN Client 2.2</Description>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RollForward>Major</RollForward>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <PublishDir>publish\</PublishDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="bin\wg.exe;bin\wireguard.exe;bin\mullvad-split-tunnel.sys">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>bin\%(FileName)%(Extension)</Link>
+    </None>
+    <EmbeddedResource Include="bin\wg.exe;bin\wireguard.exe;bin\mullvad-split-tunnel.sys">
+      <LogicalName>FireGuard.bin.%(FileName)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <None Update="data\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <EmbeddedResource Include="data\iran_cidrs.json">
+      <LogicalName>FireGuard.data.iran_cidrs.json</LogicalName>
+    </EmbeddedResource>
+    <Resource Include="Assets\**" />
+    <None Update="Assets\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests\**" />
+    <None Remove="tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FireGuard.Tests" />
+  </ItemGroup>
+
+</Project>
